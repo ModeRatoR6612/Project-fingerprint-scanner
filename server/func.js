@@ -1,0 +1,8 @@
+const ADD_USER = 'INSERT INTO users (FIO) VALUES (?);'
+const ADD_LOG = `INSERT INTO logs (FINGERPRINT_ID, Time, Type) VALUES (?, NOW(), ?);`
+const DEL_USER = `DELETE FROM users WHERE USER_ID = ?;`
+const ADD_FINGERPRINT = `INSERT INTO fingerprints (ID, USER_ID) VALUES (?, ?)`
+const FIND_FINGERPRINT = `SELECT COUNT(*) as cnt FROM fingerprints WHERE id = ?`
+const DEL_FINGERPRINT = `DELETE FROM fingerprints WHERE ID = ?`
+
+export {ADD_USER, ADD_LOG, DEL_USER, ADD_FINGERPRINT, DEL_FINGERPRINT, FIND_FINGERPRINT};

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+  <meta charset='UTF-8'>
+  <meta http-equiv='X-UA-Compatible' content='IE=edge'>
+  <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+  <link href='https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css' rel='stylesheet' integrity='sha384-GLhlTQ8iRABdZLl6O3oVMWSktQOp6b7In1Zl3/Jr59b6EGGoI1aFkw7cmDA6j6gD' crossorigin='anonymous'>
+  <link rel='stylesheet' type='text/css' href='index.css'>
+  <script src='https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js' integrity='sha384-w76AqPfDkMBDXo30jS1Sgez6pr3x5MlQ1ZAGC+nuZB+EYdgRZgiwxhTBTkF7CXvN' crossorigin='anonymous' defer></script>
+  <script src='index.js' defer type="module"></script>
+  <title>Client</title>
+</head>
+<body>
+  <div class="wrapper">
+    <header>
+      <h2>Панель управления системой идентификации по отпечатку пальца</h2>
+    </header>
+    <main>
+
+      <div class="select">
+        <select class="form-select" id="select1">
+          <option value="" disabled selected>Выберите нужный скрипт</option>
+          <option value="0" >Добавить пользователя</option>
+          <option value="2">Привязать отпечаток пальца к пользователю</option>
+          <option value="1">Удалить пользователя</option>
+          <option value="3">Удалить отпечаток пальца</option>
+        </select>
+      </div>
+
+      <div class="command">
+        <form class="addUser hidden">
+          <label for="1">ФИО</label>
+          <input type="text" id="1" class="form-control">
+
+          <button class="btn btn-success" id="btn1">RUN</button>
+        </form>
+
+        <form class="addFingerprint hidden">
+          <label for="2">USER ID</label>
+          <input type="number" id="2" class="form-control">
+
+          <button class="btn btn-success" id="btn2">RUN</button>
+        </form>
+
+        <form class="delUser hidden">
+          <label for="3">USER ID</label>
+          <input type="number" id="3" class="form-control">
+
+          <button class="btn btn-success" id="btn3">RUN</button>
+        </form>
+
+        <form class="delFingerprint hidden">
+          <label for="4">FINGERPRINT_ID</label>
+          <input type="number" id="4" class="form-control">
+
+          <button class="btn btn-success" id="btn4">RUN</button>
+        </form>
+      </div>
+
+      <div class="tables">
+        <h3>Просмотр таблиц</h3>
+
+        <div class="select">
+          <select class="form-select" id="select2">
+            <option value="" disabled selected>Выберите таблицу</option>
+            <option value="users" >Таблица пользователей</option>
+            <option value="fingerprints">Таблица отпечатков пальцев</option>
+            <option value="logs">Таблица-отчет о входе и выходе пользователей</option>
+          </select>
+        </div>
+
+        <div class="container">
+          <div class="table">
+
+            <div class="table-header">
+              <!-- <p>ID</p>
+              <p>FINGERPRINT_ID</p>
+              <p>Time</p>
+              <p>Type</p> -->
+            </div>
+
+            <!-- <div class="row">
+              <p>1</p>
+              <p>2</p>
+              <p>13:30</p>
+              <p>input</p>
+            </div> -->
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
