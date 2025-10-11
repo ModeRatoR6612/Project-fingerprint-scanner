@@ -1,10 +1,12 @@
 import express from 'express';
+import axios from 'axios';
 import cors from 'cors';
 import { addUser } from './addUser.js';
 import { delUser } from "./delUser.js";
+import { delAllFingerprints } from './delAllFingerprints.js';
 import mysql from 'mysql2/promise';
-import { start_delFingerprint, startEnroll } from './listening.js';
-import { FIND_FINGERPRINT } from './func.js';
+import { start_delFingerprint, startEnroll, start_delAllFingerprints } from './listening.js';
+import { FIND_FINGERPRINT, SHOW_LOGS } from './func.js';
 
 const app = express()
 const port = 3000
@@ -41,6 +43,11 @@ app.post('/addFingerprint', async (req, res) => {
   const { USER_ID } = req.body
   if (USER_ID) {
     try {
+      const [rows] = await pool.query('SELECT * FROM users WHERE USER_ID = ?', [USER_ID]);
+      if (!rows || rows.length === 0) {
+        console.log(`Пользователь с USER_ID=${USER_ID} не найден`);
+        return res.status(404).send('Пользователь не найден');
+      }
       startEnroll(USER_ID)
       res.status(200).send(`Начало записи отпечатка пальца. Приложите палец пока не погаснет светодиод, уберите и приложите палец снова, когда он загорится`)
     } catch (error) {
@@ -57,6 +64,27 @@ app.post('/delUser', async (req, res) => {
   const { USER_ID } = req.body
   if (USER_ID) {
     try {
+      const [rs] = await pool.query('SELECT * FROM users WHERE USER_ID = ?', [USER_ID]);
+      if (!rs || rs.length === 0) {
+        console.log(`Пользователь с USER_ID=${USER_ID} не найден`);
+        return res.status(404).send('Пользователь не найден');
+      }
+
+      try {
+        const [rows] = await pool.query('SELECT ID FROM fingerprints WHERE USER_ID = ?', [USER_ID]);
+        if (!rows || rows.length === 0) {
+          console.log(`Отпечатки пользователя ${USER_ID} не найдены`);
+        } else{
+          const ids = rows.map(r => r.ID);
+          for (let ID of ids){
+            await axios.post('http://localhost:3000/delFingerprint', { ID });
+            console.log(`Удален отпечаток с ID ${ID}`);
+          }
+        }
+      } catch (error) {
+        console.log(error);
+      }
+
       await delUser(USER_ID)
       res.status(200).send('Success!')
     } catch (error) {
@@ -70,7 +98,7 @@ app.post('/delUser', async (req, res) => {
 
 app.post('/delFingerprint', async (req, res) => {
   const { ID } = req.body
-  if (!ID) return res.status(400).send('ID был передан неверно');
+  if (isNaN(ID)) return res.status(400).send('ID был передан неверно');
   
   try {
     const [rows] = await pool.query(FIND_FINGERPRINT, [ID])
@@ -83,15 +111,53 @@ app.post('/delFingerprint', async (req, res) => {
     }
 
   } catch (error) {
-    
+    console.error(error);
+    res.status(500).send('❌ Не удалось удалить отпечаток пальца');
+  }
+});
+
+app.post('/delAllFingerprints', async (req, res) => {
+  try {
+    const res = await start_delAllFingerprints();
+    res.status(200).send(res);
+  } catch (error) {
+    console.error(error);
+    res.status(500).send('❌ Не удалось удалить все отпечатки');
+  }
+});
+
+app.post('/delAll', async (req, res) => {
+  try {
+    const [users] = await pool.query('SELECT USER_ID FROM users');
+    if (users.length === 0) {
+      return res.status(200).send('Пользователи отсутствуют');
+    }
+
+    for (let user of users) {
+      try {
+        await axios.post('http://localhost:3000/delUser', { USER_ID: user.USER_ID });
+        console.log(`Пользователь ${user.USER_ID} удалён`);
+      } catch (err) {
+        console.error(`Не удалось удалить пользователя ${user.USER_ID}:`, err.message);
+      }
+    }
+
+    res.status(200).send('Все данные были успешно удалены');
+  } catch (error) {
+    console.error(error);
+    res.status(500).send('Ошибка при удалении');
   }
 });
 
 app.get('/table/:name', async (req, res) => {
   const { name } = req.params
+  let query = `SELECT * FROM ${name}`;
+  if (name == 'logs') {
+    query = SHOW_LOGS;
+  }
   if (name == 'users' || name == 'fingerprints' || name == 'logs') {
     try {
-      const [ rows ] = await pool.query(`SELECT * FROM ${name}`)
+      const [ rows ] = await pool.query(query);
       res.json(rows).status(200)
     } catch (error) {
       console.log(error)

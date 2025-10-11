@@ -1,5 +1,5 @@
 import mysql from 'mysql2/promise';
-import { ADD_LOG } from './func.js';
+import { ADD_LOG, FIND_USER_BY_FPRINT } from './func.js';
 
 const pool = await mysql.createPool({
   host: 'localhost',
@@ -13,9 +13,15 @@ const pool = await mysql.createPool({
 
 export async function addLog(FINGERPRINT_ID, Type) {
   try {
-    const res = await pool.query(ADD_LOG, [FINGERPRINT_ID, Type])
+    const [rows] = await pool.query(FIND_USER_BY_FPRINT, [FINGERPRINT_ID]);
+    if (!rows || rows.length === 0) throw new Error(`Fingerprint ID ${FINGERPRINT_ID} not found`);
 
-    if (res[0].affectedRows === 0) {
+    const userId = rows[0].USER_ID;
+    if (userId === null || userId === undefined) throw new Error(`Fingerprint ID ${FINGERPRINT_ID} has no linked user`);
+
+    const [res] = await pool.query(ADD_LOG, [userId, Type])
+
+    if (res.affectedRows === 0) {
       throw new Error('FINGERPRINT_ID not found');
     }
 

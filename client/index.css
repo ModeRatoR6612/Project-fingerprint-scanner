@@ -76,7 +76,7 @@ form {
 .tables{
   margin: 25px 0;
   width: 90%;
-  max-width: 1250px;
+  max-width: 1800px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -91,7 +91,7 @@ form {
 }
 
 .container{
-  max-width: 1250px;
+  max-width: 1800px;
   width: 100%;
   padding: 0;
   margin: 0 auto;
@@ -100,7 +100,7 @@ form {
 .table-header,
 .row{
   margin: 0;
-  max-width: 1250px;
+  max-width: 1800px;
   min-width: 0;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(0, 1fr));;

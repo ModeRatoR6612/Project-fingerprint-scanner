@@ -76,35 +76,39 @@ void loop() {
   
 
   static bool scanning = false;
+  static bool errors = false;
 
   int state1 = digitalRead(BUTTON_I_PIN);
   int state2 = digitalRead(BUTTON_O_PIN);
 
   if ((state1 == LOW || state2 == LOW ) && !scanning && !busy){
     scanning = true;
-
     while (true)
     {
       int image = scan();
       if (image == -1)
       {
+        errors = true;
         break;
       }
 
       int res = checkFingerprint();
-      if (res != 0)
+      if (res != -1)
       {
         break;
       }
     }
-    if (state1 == LOW){
-      Serial.print("Type: input; id: ");
-    } else{
-      Serial.print("Type: output; id: ");
+    if (!errors){
+      if (state1 == LOW){
+        Serial.print("Type: input; id: ");
+      } else{
+        Serial.print("Type: output; id: ");
+      }
+      Serial.println(finger.fingerID);
     }
-    Serial.println(finger.fingerID);
 
     scanning = false;
+    errors = false;
   }
 }
 
@@ -140,7 +144,7 @@ int scan(){
     if (image == FINGERPRINT_OK){
       return image;
     } 
-    else if (millis() - startTime >= 5000){
+    else if (millis() - startTime >= 10000){
       Serial.println("⌛ Таймаут ожидания пальца");
       turnRedLight();
       return -1;
@@ -153,19 +157,18 @@ int checkFingerprint() {
   if (finger.image2Tz(1) != FINGERPRINT_OK) {
     Serial.println("⚠️ Ошибка обработки изображения. Попробуйте снова.");
     turnRedLight();
-    return 0;
+    return -1;
   }
 
   if (finger.fingerFastSearch() == FINGERPRINT_OK) {
-    Serial.print("✅ Отпечаток найден! ID: ");
-    Serial.println(finger.fingerID);
+    Serial.println("✅ Отпечаток найден!");
     turnGreenLight();
     return finger.fingerID;
   } 
   else {
     Serial.println("❌ Отпечаток не найден. Попробуйте снова.");
     turnRedLight();
-    return 0;
+    return -1;
   }
 }
 
