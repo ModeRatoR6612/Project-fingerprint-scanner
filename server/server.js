@@ -3,14 +3,15 @@ import axios from 'axios';
 import cors from 'cors';
 import { addUser } from './addUser.js';
 import { delUser } from "./delUser.js";
-import { delAllFingerprints } from './delAllFingerprints.js';
 import mysql from 'mysql2/promise';
 import { start_delFingerprint, startEnroll, start_delAllFingerprints } from './listening.js';
 import { FIND_FINGERPRINT, SHOW_LOGS } from './func.js';
 
+
 const app = express()
-const port = 3000
+const port = process.env.PORT || 3000
 app.use(express.json())
+app.use(express.urlencoded({ extended: true })) // добавлено для form-data
 app.use(cors({origin: 'http://localhost:5173'}))
 
 const pool = await mysql.createPool({
@@ -166,5 +167,36 @@ app.get('/table/:name', async (req, res) => {
   } else{
     res.status(400).send('Неверный маршрут')
     throw new Error("Неверный маршрут");
+  }
+});
+
+app.post('/register', async (req, res) => {
+  const { id, name, chat_id } = req.body;
+  
+  if (!id || !name) {
+    return res.status(400).json({ error: 'ID и имя обязательны' });
+  }
+  
+  try {
+    await pool.query('INSERT INTO tg (USER_ID, Nickname, chat_id) VALUES (?, ?, ?)', [id, name, chat_id]);
+    res.status(200).send('Пользователь успешно зарегистрирован');
+  } catch (error) {
+    console.error('Ошибка регистрации:', error);
+    res.status(500).json({ error: 'Ошибка сервера' });
+  }
+});
+
+
+app.get('/check-id/:id', async (req, res) => {
+  const id = Number(req.params.id);
+  if (Number.isNaN(id)) return res.status(400).send('ID был передан неверно');
+
+  try {
+    const [rows] = await pool.query('SELECT 1 FROM users WHERE USER_ID = ? LIMIT 1', [id]);
+    const exists = rows.length > 0;
+    return res.status(200).json(exists);
+  } catch (error) {
+    console.error('Ошибка проверки USER_ID:', error);
+    return res.status(500).json(false);
   }
 });

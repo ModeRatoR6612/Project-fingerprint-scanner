@@ -5,7 +5,10 @@ start cmd /k "npm run dev"
 cd ..
 
 cd server
-start cmd /k "npx nodemon server.js"
+start cmd /k "npm start"
 cd ..
+
+cd tgbot
+start cmd /k "python main.py"
 
 start http://localhost:5173
